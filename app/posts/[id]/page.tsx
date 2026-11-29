@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { notFound } from "next/navigation";
 
 const posts = [
   {
@@ -37,12 +38,7 @@ export default async function PostPage({
   const post = posts.find((post) => post.id === id);
 
   if (!post) {
-    return (
-      <main>
-        <h1>Post not found</h1>
-        <Link href="/posts">Back to Posts</Link>
-      </main>
-    );
+    notFound();
   }
 
   return (
