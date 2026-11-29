@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Suspense } from "react";
 
 const posts = [
   {
@@ -27,7 +28,8 @@ type PostsPageProps = {
   }>;
 };
 
-export default async function PostsPage({ searchParams }: PostsPageProps) {
+// This component handles search parameters
+async function PostsResults({ searchParams }: PostsPageProps) {
   const { criteria } = await searchParams;
 
   const criteriaList = Array.isArray(criteria)
@@ -48,11 +50,7 @@ export default async function PostsPage({ searchParams }: PostsPageProps) {
   });
 
   return (
-    <main>
-      <h1>My Blog - Posts</h1>
-
-      <p>Welcome to my blog!</p>
-
+    <>
       <h2>Search Results</h2>
 
       {criteriaList.length > 0 && (
@@ -70,6 +68,20 @@ export default async function PostsPage({ searchParams }: PostsPageProps) {
       ) : (
         <p>No posts found.</p>
       )}
+    </>
+  );
+}
+
+export default function PostsPage({ searchParams }: PostsPageProps) {
+  return (
+    <main>
+      <h1>My Blog - Posts</h1>
+
+      <p>Welcome to my blog!</p>
+
+      <Suspense fallback={<p>Loading search results...</p>}>
+        <PostsResults searchParams={searchParams} />
+      </Suspense>
 
       <h3>Try these searches:</h3>
 
