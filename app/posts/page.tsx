@@ -1,3 +1,11 @@
+import Link from "next/link";
+
+const posts = [
+  { id: "1", title: "My First Blog Post" },
+  { id: "2", title: "Learning React and Next.js" },
+  { id: "3", title: "My Journey as a Developer" },
+];
+
 export default function PostsPage() {
   return (
     <main>
@@ -6,10 +14,14 @@ export default function PostsPage() {
       <p>Welcome to my blog!</p>
 
       <ul>
-        <li>My First Blog Post</li>
-        <li>Learning React and Next.js</li>
-        <li>My Journey as a Developer</li>
+        {posts.map((post) => (
+          <li key={post.id}>
+            <Link href={`/posts/${post.id}`}>{post.title}</Link>
+          </li>
+        ))}
       </ul>
+
+      <Link href="/">Back to Home</Link>
     </main>
   );
 }
