@@ -1,7 +1,9 @@
 import { createClient } from "@libsql/client";
-import "dotenv/config";
 
 const url = process.env.DB_URL ?? "file:exercise-07/forms/data/forms.db";
+import { mkdir } from "node:fs/promises";
+import { dirname } from "node:path";
+if (url.startsWith("file:")) await mkdir(dirname(url.slice(5)), { recursive: true });
 const client = createClient({ url });
 await client.execute(`
   CREATE TABLE IF NOT EXISTS contacts (
