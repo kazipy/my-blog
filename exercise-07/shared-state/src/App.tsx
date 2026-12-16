@@ -1,32 +1,57 @@
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { useUser } from "./state/UserContext";
 import { useUserStore } from "./state/useUserStore";
 import { Profile } from "./components/Profile";
 
 type Mode = "prop" | "composition" | "context" | "zustand";
+
+type AuthProps = {
+  username: string;
+  permissions: "user" | "admin";
+  loading: boolean;
+  onSignIn: () => void;
+  onSignOut: () => void;
+};
+function UserMenu({ username, permissions, loading, onSignIn, onSignOut }: AuthProps) {
+  return <section className="panel"><h4>Deep child: UserMenu</h4>
+    <p>{username ? `${username} (${permissions})` : "Signed out"}</p>
+    <button disabled={loading || !username} onClick={onSignIn}>Sign in</button>
+    <button onClick={onSignOut}>Sign out</button>
+    <small>All five values arrive through props, even though intermediate components do not use them.</small>
+  </section>;
+}
+function Navigation({ auth }: { auth: AuthProps }) {
+  return <div className="panel"><h4>Intermediate child: Navigation</h4><UserMenu {...auth} /></div>;
+}
+function PageLayout({ auth }: { auth: AuthProps }) {
+  return <div className="panel"><h4>Intermediate child: PageLayout</h4><Navigation auth={auth} /></div>;
+}
 function PropDrillingDemo() {
-  const [username, setUsername] = useState("");
+  const [username, setUsername] = useState("Alex");
   const [permissions, setPermissions] = useState<"user" | "admin">("user");
   const [loading, setLoading] = useState(false);
-  async function handleSignIn() { setLoading(true); await new Promise((r) => setTimeout(r, 300)); setPermissions("user"); setLoading(false); }
+  async function handleSignIn() { setLoading(true); await new Promise((resolve) => setTimeout(resolve, 300)); setPermissions("user"); setLoading(false); }
   function handleSignOut() { setUsername(""); }
-  return <div className="panel"><h3>Home owns the state (prop drilling)</h3>
-    <label>Username <input value={username} onChange={(e) => setUsername(e.target.value)} placeholder="Alex" /></label>
-    <p>Permissions: {permissions}; loading: {String(loading)}</p>
-    <button disabled={!username || loading} onClick={handleSignIn}>Sign in</button>
-    <button onClick={handleSignOut}>Sign out</button>
-    <Profile mode="prop" />
-    <small>In the full prop-drilling chain, Home passes username, permissions and callbacks through each intermediate component.</small>
+  const auth = { username, permissions, loading, onSignIn: handleSignIn, onSignOut: handleSignOut };
+  return <div className="panel"><h3>Prop drilling</h3>
+    <label>Home component username <input value={username} onChange={(e) => setUsername(e.target.value)} /></label>
+    <p>Home owns username, permissions and loading state, plus the sign-in/sign-out handlers.</p>
+    <PageLayout auth={auth} />
   </div>;
+}
+function Layout({ children }: { children: ReactNode }) {
+  return <section className="layout"><p>Generic layout component — it only renders the content slot.</p>{children}</section>;
 }
 function CompositionDemo() {
   const [username, setUsername] = useState("Alex");
-  return <div className="panel"><h3>Better composition</h3><p>The state-owning parent passes a ready-made child element to a layout component. The layout does not need to know about authentication props.</p>
+  const [signedIn, setSignedIn] = useState(false);
+  const userMenu = <section className="panel"><h4>Injected user menu</h4><p>{signedIn ? `Welcome, ${username}` : "Signed out"}</p><button onClick={() => setSignedIn(!signedIn)}>{signedIn ? "Sign out" : "Sign in"}</button></section>;
+  return <div className="panel"><h3>Better composition</h3>
+    <p>The parent creates the user menu and passes it as children. The layout component does not receive authentication state or forward authentication props.</p>
     <label>Username <input value={username} onChange={(e) => setUsername(e.target.value)} /></label>
-    <Layout><div className="panel"><strong>Injected child content</strong><p>Hello {username || "visitor"}</p></div></Layout>
+    <Layout>{userMenu}</Layout>
   </div>;
 }
-function Layout({ children }: { children: React.ReactNode }) { return <section className="layout"><p>Generic layout component</p>{children}</section>; }
 function ContextDemo() {
   const { user, loading, signIn, signOut, togglePermissions } = useUser();
   const [name, setName] = useState("Alex");
