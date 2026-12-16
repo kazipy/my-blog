@@ -1,0 +1,2 @@
+"use client";
+export default function PostsError({error,reset}:{error:Error&{digest?:string};reset:()=>void}){return <main role="alert"><h2>Something went wrong while loading posts.</h2><p>{error.message}</p><button onClick={()=>reset()}>Try again</button></main>;}

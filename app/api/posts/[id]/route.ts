@@ -1,0 +1,3 @@
+import {NextResponse} from "next/server";
+import {getPostById} from "@/lib/posts";
+export async function GET(_request:Request,context:{params:Promise<{id:string}>}){try{const {id}=await context.params;const post=await getPostById(id);if(!post)return NextResponse.json({error:"Post not found."},{status:404});return NextResponse.json(post);}catch{return NextResponse.json({error:"Unable to load this post."},{status:500});}}
